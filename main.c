@@ -1,12 +1,15 @@
 /* ==========================================================================
  * main.c  -  Programa principal do compilador C-
  *
- * ETAPA 4: chama o parser (que chama o scanner a cada token e monta a AST);
- * se nao houver erros sintaticos, preenche a tabela de simbolos percorrendo
- * a AST e imprime, nesta ordem (a do enunciado): a tabela e a AST.
- * Por enquanto a listagem de tokens continua ligada.
- * Nas proximas etapas este arquivo vai chamar o analisador semantico e o
- * gerador de codigo intermediario.
+ * Ordem da compilacao:
+ *   1. o parser le o programa, pedindo os tokens ao scanner um a um, e
+ *      monta a AST (um erro lexico interrompe tudo ali mesmo);
+ *   2. se nao houver erros sintaticos, a tabela de simbolos e preenchida
+ *      percorrendo a AST e a analise semantica e feita;
+ *   3. sao impressos os erros semanticos (se houver), a tabela de simbolos
+ *      e a AST;
+ *   4. se nao houver erros semanticos, o codigo intermediario e gerado e
+ *      impresso.
  *
  * Uso:  cminus arquivo.cm
  * ========================================================================== */
@@ -14,11 +17,11 @@
 #include <stdlib.h>
 #include "parser.tab.h"   /* tipo No e funcoes da AST (definidos no parser.y) */
 #include "tabela.h"       /* tabela de simbolos */
+#include "semantico.h"    /* analisador semantico */
+#include "codigo.h"       /* gerador de codigo intermediario */
 
 /* do scanner (lex.yy.c) */
 extern FILE *yyin;
-extern int   listar_tokens;
-extern int   total_tokens;
 
 /* do parser (parser.tab.c) */
 int yyparse(void);
@@ -37,6 +40,8 @@ static void pula_bom(FILE *arquivo) {
 }
 
 int main(int argc, char **argv) {
+    int erros_semanticos;
+
     if (argc < 2) {
         fprintf(stderr, "Uso: %s arquivo.cm\n", argv[0]);
         return 1;
@@ -49,38 +54,49 @@ int main(int argc, char **argv) {
     }
     pula_bom(yyin);
 
-    if (listar_tokens) {
-        printf("%-7s %-15s %s\n", "LINHA", "TOKEN", "LEXEMA");
-        printf("------- --------------- ----------\n");
-    }
-
     /* Analise sintatica. O parser pede os tokens ao scanner um a um.
        (Um erro lexico encerra o programa ali mesmo, dentro do scanner.) */
     yyparse();
 
-    if (listar_tokens)
-        printf("\nTotal de tokens: %d\n", total_tokens);
-
     if (erros_sintaticos > 0) {
         /* com erro de sintaxe a arvore fica incompleta, entao nao e impressa */
-        printf("\nAnalise sintatica concluida com %d erro(s).\n", erros_sintaticos);
         fclose(yyin);
         return 1;
     }
 
-    printf("\nAnalise sintatica concluida: nenhum erro encontrado.\n");
-
-    /* Tabela de simbolos: preenchida percorrendo a AST */
+    /* Tabela de simbolos: preenchida percorrendo a AST. Aqui ja aparecem
+       os erros de nome nao declarado e de declaracao duplicada. */
     constroi_tabela(arvore_sintatica);
 
-    printf("\n===== TABELA DE SIMBOLOS =====\n\n");
+    /* Analise semantica: tipos, chamadas, return e regras do main */
+    analisa_semantica(arvore_sintatica);
+
+    erros_semanticos = total_erros_semanticos();
+    if (erros_semanticos > 0) {
+        imprime_erros_semanticos();
+        printf("\n");
+    }
+
+    /* Com ou sem erros semanticos, a tabela e a AST estao completas,
+       entao sao impressas (opcao B). */
+    printf("===== TABELA DE SIMBOLOS =====\n\n");
     imprime_tabela();
 
     printf("\n===== ARVORE SINTATICA ABSTRATA (AST) =====\n\n");
     printTree(arvore_sintatica);
 
+    /* Com erros semanticos o programa e invalido: o codigo intermediario
+       so e gerado quando nao ha erros. */
+    if (erros_semanticos == 0) {
+        gera_codigo(arvore_sintatica);
+        printf("\n===== CODIGO INTERMEDIARIO (3 ENDERECOS) =====\n\n");
+        print_quads();
+        clear_quads();
+    }
+
+    libera_erros_semanticos();
     libera_tabela();
     freeAST(arvore_sintatica);
     fclose(yyin);
-    return 0;
+    return erros_semanticos == 0 ? 0 : 1;
 }
