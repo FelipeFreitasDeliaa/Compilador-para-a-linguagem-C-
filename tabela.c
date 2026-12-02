@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "tabela.h"
+#include "semantico.h"
 
 static Escopo *topo_escopo = NULL;      /* escopo atual (topo da pilha)      */
 
@@ -65,7 +66,9 @@ Var *declare_var(const char *nome, TipoDado tipo, No *declaracao) {
         return NULL;
 
     if (find_var_current(nome) != NULL) {
-        /* ETAPA 5: aqui sera o erro semantico de redeclaracao */
+        /* erro semantico: o nome ja existe neste escopo */
+        erro_semantico(nome, declaracao != NULL ? declaracao->linha : 0,
+                       "declaracao duplicada no mesmo escopo");
         return NULL;
     }
 
@@ -153,7 +156,14 @@ static void percorre(No *no) {
     case EXP_CHAMADA:
         v = find_var(no->nome);
         if (v == NULL) {
-            /* ETAPA 5: aqui sera o erro semantico de identificador nao declarado */
+            /* erro semantico: o nome nao foi declarado antes deste uso */
+            erro_semantico(no->nome, no->linha,
+                           no->tipo == EXP_CHAMADA ? "funcao nao declarada"
+                                                   : "variavel nao declarada");
+        } else {
+            /* liga o uso a declaracao, para o analisador semantico saber
+               se o nome e variavel, vetor ou funcao, e qual o seu tipo */
+            no->declaracao = v->declaracao;
         }
         for (i = 0; i < MAX_FILHOS; i++)
             percorre_lista(no->filho[i]);   /* indice ou argumentos */
