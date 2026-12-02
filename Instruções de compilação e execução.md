@@ -31,13 +31,13 @@ mingw32-make clean
 ## Execução
 
 ```
-.\cminus.exe arquivo.cm
+.\cminus.exe arquivo.txt
 ```
 
 Exemplo:
 
 ```
-.\cminus.exe exemplos\gcd.cm
+.\cminus.exe exemplos\teste.txt
 ```
 
 O arquivo de entrada pode ter qualquer extensão (`.cm`, `.txt`, ...).
