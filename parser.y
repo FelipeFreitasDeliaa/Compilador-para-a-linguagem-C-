@@ -85,6 +85,10 @@ typedef struct No {
     TipoDado  tipo_dado;    /* int ou void, nas declaracoes                   */
     struct No *filho[MAX_FILHOS];
     struct No *irmao;       /* proximo elemento da lista                      */
+    struct No *declaracao;  /* nos usos de um nome (EXP_ID, EXP_VETOR,
+                               EXP_CHAMADA): aponta para o no da declaracao.
+                               Preenchido pela tabela de simbolos e usado
+                               pelo analisador semantico.                     */
 } No;
 
 /* Criacao de nos */
@@ -533,6 +537,7 @@ No *createNode(TipoNo tipo, int linha) {
     for (i = 0; i < MAX_FILHOS; i++)
         no->filho[i] = NULL;
     no->irmao = NULL;
+    no->declaracao = NULL;
     return no;
 }
 
