@@ -43,7 +43,7 @@ As instruções estão em [INSTRUCOES.md](INSTRUCOES.md).
 
 ## Integrantes
 
-- Nome Felipe Freitas D' Elia.
-- Nome João Pedro Navarro Okita
-- Nome João Pedro Soldera Snabaits Markues
-- Nome Lucas Gonzaga Prado
+- Felipe Freitas D' Elia.
+- João Pedro Navarro Okita
+- João Pedro Soldera Snabaits Markues
+- Lucas Gonzaga Prado
