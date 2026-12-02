@@ -26,9 +26,11 @@
 
 /* O flex normalmente chama a funcao do scanner de yylex(). Aqui ela se chama
    proximo_token(), e o yylex() que o parser chama fica no fim deste arquivo:
-   ele pega o proximo token e anota a linha dele para o parser. */
+   ele pega o proximo token e, se a listagem estiver ligada, imprime o token. */
 #define YY_DECL static int proximo_token(void)
 
+int listar_tokens = 1;    /* 1 = imprime cada token lido (o main.c pode mudar) */
+int total_tokens  = 0;    /* quantos tokens foram entregues ao parser */
 int linha_ultimo_token = 1; /* linha do ultimo token (para erros no fim do arquivo) */
 
 /* linha onde comecou o comentario aberto (para o erro de comentario nao fechado) */
@@ -111,13 +113,50 @@ DIGITO  [0-9]
 
 %%
 
+/* Converte o codigo de um token no seu nome, para a listagem de tokens */
+static const char *nome_token(int token) {
+    switch (token) {
+        case T_ELSE:        return "T_ELSE";
+        case T_IF:          return "T_IF";
+        case T_INT:         return "T_INT";
+        case T_RETURN:      return "T_RETURN";
+        case T_VOID:        return "T_VOID";
+        case T_WHILE:       return "T_WHILE";
+        case T_ID:          return "T_ID";
+        case T_NUM:         return "T_NUM";
+        case T_MAIS:        return "T_MAIS";
+        case T_MENOS:       return "T_MENOS";
+        case T_MULT:        return "T_MULT";
+        case T_DIV:         return "T_DIV";
+        case T_MENOR:       return "T_MENOR";
+        case T_MENORIGUAL:  return "T_MENORIGUAL";
+        case T_MAIOR:       return "T_MAIOR";
+        case T_MAIORIGUAL:  return "T_MAIORIGUAL";
+        case T_IGUAL:       return "T_IGUAL";
+        case T_DIFERENTE:   return "T_DIFERENTE";
+        case T_ATRIB:       return "T_ATRIB";
+        case T_PV:          return "T_PV";
+        case T_VIRGULA:     return "T_VIRGULA";
+        case T_APAR:        return "T_APAR";
+        case T_FPAR:        return "T_FPAR";
+        case T_ACOL:        return "T_ACOL";
+        case T_FCOL:        return "T_FCOL";
+        case T_ACHAVE:      return "T_ACHAVE";
+        case T_FCHAVE:      return "T_FCHAVE";
+        default:            return "T_DESCONHECIDO";
+    }
+}
+
 /* Funcao chamada pelo parser (Bison) sempre que ele precisa do proximo token.
    Devolve 0 no fim do arquivo. */
 int yylex(void) {
     int token = proximo_token();
     if (token != 0) {
+        total_tokens++;
         linha_ultimo_token = yylineno;
         yylloc.first_line = yylloc.last_line = yylineno;   /* linha do token, para o parser */
+        if (listar_tokens)
+            printf("%-7d %-15s %s\n", yylineno, nome_token(token), yytext);
     }
     return token;
 }
