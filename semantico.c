@@ -213,6 +213,10 @@ static void verifica(No *no) {
     case DECL_PARAM_VETOR:
         if (no->tipo_dado == TIPO_VOID)
             erro_semantico(no->nome, no->linha, "variavel nao pode ser do tipo void");
+        /* int x = expressao;  o valor inicial tem que ser inteiro,
+           como no lado direito de uma atribuicao */
+        if (no->tipo == DECL_VAR && no->filho[0] != NULL)
+            exige_inteiro(no->filho[0], tipo_expressao(no->filho[0]));
         break;
 
     case DECL_FUNCAO:
