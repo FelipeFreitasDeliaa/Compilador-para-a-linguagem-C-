@@ -463,6 +463,10 @@ arg_lista
  * lista fica enorme. Por isso: se entre os esperados houver um delimitador
  * de fechamento ( ; ) ] } , ), so os delimitadores sao mostrados, que sao
  * o que normalmente falta. Senao, a lista inteira e mostrada.
+ *
+ * Quando "}" e esperado, o ";" que aparece junto nao fecha nada: e so o
+ * comando vazio (regra 13: expressao-decl -> ;) que poderia comecar ali.
+ * Nesse caso o ";" nao e mostrado, e a mensagem fica so com o "}".
  * -------------------------------------------------------------------------- */
 static int eh_fechamento(yysymbol_kind_t s) {
     return s == YYSYMBOL_T_PV   || s == YYSYMBOL_T_FPAR    ||
@@ -476,13 +480,17 @@ static int yyreport_syntax_error(const yypcontext_t *ctx) {
     yysymbol_kind_t esperados[YYNTOKENS];
     int qtd = yypcontext_expected_tokens(ctx, esperados, YYNTOKENS);
     int so_fechamento = 0;
+    int espera_fchave = 0;
     int impressos = 0;
     int linha = yylineno;
     int i;
 
-    for (i = 0; i < qtd; i++)
+    for (i = 0; i < qtd; i++) {
         if (eh_fechamento(esperados[i]))
             so_fechamento = 1;
+        if (esperados[i] == YYSYMBOL_T_FCHAVE)
+            espera_fchave = 1;
+    }
 
     printf("ERRO SINTATICO: token inesperado ");
     if (yypcontext_token(ctx) == YYSYMBOL_YYEOF) {
@@ -495,6 +503,8 @@ static int yyreport_syntax_error(const yypcontext_t *ctx) {
     for (i = 0; i < qtd; i++) {
         if (so_fechamento && !eh_fechamento(esperados[i]))
             continue;
+        if (espera_fchave && esperados[i] == YYSYMBOL_T_PV)
+            continue;   /* ";" aqui seria so o comando vazio */
         printf(impressos == 0 ? ", esperado " : " ou ");
         if (esperados[i] == YYSYMBOL_YYEOF)
             printf("\"fim do arquivo\"");
