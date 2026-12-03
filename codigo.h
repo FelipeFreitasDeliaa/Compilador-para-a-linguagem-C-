@@ -7,11 +7,12 @@
  * de uma expressao e devolve o "lugar" (variavel, numero ou temporario)
  * onde fica o resultado; print_quads() imprime tudo.
  *
- * A notacao do codigo de tres enderecos e a do material de apoio de GCI:
- *   t1 = c * d             t1 = (a == b)          x = t2
- *   ifFalse t1 goto _L1    goto _L2               _L1:
- *   param x                t3 = call f, 2         return t3
- *   t4 = i * 4             t5 = v[t4]             v[t4] = t5
+ * A notacao do codigo de tres enderecos e a do material de apoio de GCI
+ * (com os temporarios escritos como $t1, $t2..., como no quad.y):
+ *   $t1 = c * d            $t1 = (a == b)         x = $t2
+ *   ifFalse $t1 goto _L1   goto _L2               _L1:
+ *   param x                $t3 = call f, 2        return $t3
+ *   $t4 = i * 4            $t5 = v[$t4]           v[$t4] = $t5
  *   L_gcd:   (rotulo do inicio de uma funcao)
  * ========================================================================== */
 #ifndef CODIGO_H
