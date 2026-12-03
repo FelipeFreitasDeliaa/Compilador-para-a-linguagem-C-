@@ -15,7 +15,7 @@ static Quad *quads = NULL;
 static int quad_count = 0;
 static int quad_capacity = 0;
 
-static int tmp_count = 0;       /* ultimo temporario criado (t1, t2, ...) */
+static int tmp_count = 0;       /* ultimo temporario criado ($t1, $t2, ...) */
 static int label_count = 0;     /* ultimo rotulo criado (_L1, _L2, ...)   */
 
 /* Textos criados durante a geracao (temporarios, rotulos, numeros).
@@ -47,10 +47,12 @@ static void emit(const char *op, const char *a1, const char *a2, const char *res
     quad_count++;
 }
 
-/* Novo temporario: t1, t2, t3, ... */
+/* Novo temporario: $t1, $t2, $t3, ... (como o "$t" do quad.y). O "$" garante
+   que um temporario nunca tem o mesmo nome de uma variavel do programa,
+   ja que identificadores podem ter digitos (ex.: uma variavel chamada t1). */
 static char *newtemp(void) {
     char buf[32];
-    snprintf(buf, sizeof(buf), "t%d", ++tmp_count);
+    snprintf(buf, sizeof(buf), "$t%d", ++tmp_count);
     return novo_texto(buf);
 }
 
