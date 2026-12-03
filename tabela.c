@@ -113,6 +113,12 @@ static void percorre(No *no) {
 
     /* ---------- declaracoes: entram na tabela ---------- */
     case DECL_VAR:
+        /* como em C, o nome ja vale a partir da propria declaracao; depois
+           visitamos o valor inicial (int x = 10 + y;), se houver */
+        declare_var(no->nome, no->tipo_dado, no);
+        percorre_lista(no->filho[0]);
+        break;
+
     case DECL_VETOR:
     case DECL_PARAM:
     case DECL_PARAM_VETOR:
