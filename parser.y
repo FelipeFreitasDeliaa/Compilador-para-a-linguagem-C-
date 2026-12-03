@@ -4,6 +4,8 @@
  *
  * A gramatica abaixo e a do Apendice A.2 do Louden, regra por regra
  * (os numeros nos comentarios sao os numeros das regras do livro).
+ * Unica extensao: a regra 4 tambem aceita declaracao com inicializacao
+ * (int x = 10 + 1;), que o Apendice A.2 nao permite.
  *
  * Em caso de erro sintatico, o parser mostra a mensagem:
  *   ERRO SINTATICO: token inesperado "token", esperado "token" - LINHA: X
@@ -52,7 +54,7 @@ int erros_sintaticos = 0;
 /* Que tipo de construcao cada no representa */
 typedef enum {
     /* declaracoes */
-    DECL_VAR,           /* int x;                                          */
+    DECL_VAR,           /* int x;   ou  int x = 10;  (filho[0]=valor inicial ou NULL) */
     DECL_VETOR,         /* int v[10];        (valor = tamanho)             */
     DECL_FUNCAO,        /* int f(...) {...}  filho[0]=parametros, [1]=corpo */
     DECL_PARAM,         /* parametro int x                                 */
@@ -221,6 +223,15 @@ var_declaracao
             $$ = createNode(DECL_VAR, @2.first_line);
             $$->tipo_dado = $1;
             $$->nome = $2;
+        }
+    | tipo_especificador T_ID T_ATRIB expressao T_PV
+        {
+            /* extensao (nao existe no Apendice A.2): declaracao com
+               inicializacao, ex.: int x = 10 + 1; */
+            $$ = createNode(DECL_VAR, @2.first_line);
+            $$->tipo_dado = $1;
+            $$->nome = $2;
+            $$->filho[0] = $4;          /* valor inicial */
         }
     | tipo_especificador T_ID T_ACOL T_NUM T_FCOL T_PV
         {
@@ -634,7 +645,9 @@ static const char *nome_operador(int op) {
 /* Texto que representa cada tipo de no no desenho */
 static void monta_rotulo(No *no, char *r, int tam) {
     switch (no->tipo) {
-        case DECL_VAR:         snprintf(r, tam, "%s %s", nome_tipo(no->tipo_dado), no->nome); break;
+        case DECL_VAR:         /* com inicializacao: "int x =" e o valor fica embaixo */
+                               snprintf(r, tam, "%s %s%s", nome_tipo(no->tipo_dado), no->nome,
+                                        no->filho[0] != NULL ? " =" : ""); break;
         case DECL_VETOR:       snprintf(r, tam, "%s %s[%d]", nome_tipo(no->tipo_dado), no->nome, no->valor); break;
         case DECL_FUNCAO:      snprintf(r, tam, "%s %s()", nome_tipo(no->tipo_dado), no->nome); break;
         case DECL_PARAM:       snprintf(r, tam, "%s %s", nome_tipo(no->tipo_dado), no->nome); break;
