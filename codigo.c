@@ -191,8 +191,17 @@ static void gera_comando(No *no) {
 
     switch (no->tipo) {
 
+    case DECL_VAR:                      /* int x = expr;  ->  x = expr */
+        if (no->filho[0] != NULL)
+            emit("=", generate_quads(no->filho[0]), NULL, no->nome);
+        break;                          /* int x; sem valor: nao gera codigo */
+
+    case DECL_VETOR:                    /* int v[10]; nao gera codigo */
+        break;
+
     case STMT_COMPOSTO:                 /* { declaracoes comandos } */
-        gera_lista(no->filho[1]);       /* declaracoes nao geram codigo */
+        gera_lista(no->filho[0]);       /* so as inicializacoes geram codigo */
+        gera_lista(no->filho[1]);
         break;
 
     case STMT_IF:
@@ -241,16 +250,24 @@ void gera_codigo(No *arvore) {
     No *p;
     char rotulo[128];
 
+    /* variaveis globais com valor inicial (int g = 5;): as atribuicoes
+       ficam no inicio, antes da primeira funcao */
+    for (p = arvore; p != NULL; p = p->irmao)
+        if (p->tipo == DECL_VAR)
+            gera_comando(p);
+
     for (p = arvore; p != NULL; p = p->irmao) {
         if (p->tipo != DECL_FUNCAO)
-            continue;                   /* variaveis globais nao geram codigo */
+            continue;                   /* as globais ja foram tratadas acima */
 
         /* rotulo de inicio da funcao (material de GCI, secao 2.4: L_f) */
         snprintf(rotulo, sizeof(rotulo), "L_%s", p->nome);
         emit("label", NULL, NULL, rotulo);
 
-        if (p->filho[1] != NULL)
+        if (p->filho[1] != NULL) {
+            gera_lista(p->filho[1]->filho[0]);  /* inicializacoes (int x = 10;) */
             gera_lista(p->filho[1]->filho[1]);  /* comandos do corpo */
+        }
 
         /* uma funcao void sem return no final ganha um "return" */
         if (p->tipo_dado == TIPO_VOID &&
