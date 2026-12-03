@@ -10,7 +10,10 @@
  * Convencoes lexicas do C- (Apendice A.1 do Louden):
  *   palavras-chave : else  if  int  return  void  while
  *   simbolos       : +  -  *  /  <  <=  >  >=  ==  !=  =  ;  ,  (  )  [  ]  {  }
- *   ID             : letra letra*     (somente letras; maiusculas != minusculas)
+ *   ID             : letra (letra | digito | _)*
+ *                    (comeca com letra; depois pode ter letras, digitos e '_';
+ *                    maiusculas != minusculas). Regra definida pelo professor:
+ *                    o Apendice A.1 so permite letras.
  *   NUM            : digito digito*   (somente inteiros)
  *   comentarios    : entre barra-asterisco e asterisco-barra, podem ocupar
  *                    varias linhas e NAO podem ser aninhados
@@ -85,18 +88,21 @@ DIGITO  [0-9]
 "}"                     { return T_FCHAVE;      }
 
     /* ---------------- identificadores e numeros ---------------- */
-{LETRA}+                { yylval.nome  = strdup(yytext); return T_ID;  }
+{LETRA}({LETRA}|{DIGITO}|_)*   { yylval.nome = strdup(yytext); return T_ID; }
 {DIGITO}+               { yylval.valor = atoi(yytext);   return T_NUM; }
 
     /* ---------------- erros lexicos ----------------
        Numero real (ex.: 3.14): C- so tem inteiros. */
 {DIGITO}+"."{DIGITO}*   { erro_lexico(yytext, yylineno); }
 
-    /* Palavra que mistura letras, digitos, '_' ou letras acentuadas
-       (ex.: x1, 2abc, minha_var, media com acento).
-       Pelo Apendice A, ID tem so letras sem acento e NUM so digitos, entao
-       isso nao e um token valido. Como o flex escolhe o casamento MAIS LONGO,
-       "x1" cai aqui (tamanho 2) e nao na regra de ID (que so pegaria "x").
+    /* Palavra que nao e um ID nem um NUM validos:
+         - comeca com digito e continua com letras ou '_' (ex.: 2abc, 1_x);
+         - comeca com '_' (ex.: _x), pois o ID tem que comecar com letra;
+         - tem letras acentuadas (ex.: media com acento).
+       Como o flex escolhe o casamento MAIS LONGO, "2abc" cai aqui (tamanho 4)
+       e nao na regra de NUM (que so pegaria "2"). Para um ID valido, como
+       "x1", as duas regras pegam o mesmo tamanho, e no empate vale a regra
+       que vem primeiro: a de ID.
        \x80-\xFF sao os bytes das letras acentuadas em UTF-8 (ex.: e com acento
        agudo ocupa 2 bytes); assim a palavra inteira aparece na mensagem. */
 [a-zA-Z0-9_\x80-\xFF]+   { erro_lexico(yytext, yylineno); }
