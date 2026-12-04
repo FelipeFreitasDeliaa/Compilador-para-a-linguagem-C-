@@ -35,7 +35,7 @@ O compilador foi implementado em **C**, com **Flex** (analisador léxico) e
 | `codigo.h`, `codigo.c` | Gerador de código intermediário |
 | `main.c` | Programa principal (chama as etapas em ordem) |
 | `Makefile` | Compilação do projeto |
-| `exemplos/` | Programas C- de teste: válidos e com erros léxicos, sintáticos e semânticos |
+| `exemplos de uso do material desenvolvido/` | Programas C- de teste: válidos e com erros léxicos, sintáticos e semânticos |
 
 ## Compilação e execução
 
