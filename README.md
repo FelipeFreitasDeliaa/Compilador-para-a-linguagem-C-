@@ -39,7 +39,7 @@ O compilador foi implementado em **C**, com **Flex** (analisador léxico) e
 
 ## Compilação e execução
 
-As instruções estão em [INSTRUCOES.md](instruções de compilação e execução.md).
+As instruções estão em [INSTRUCOES.md](Instruções de compilação e execução.md).
 
 ## Integrantes
 
