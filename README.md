@@ -36,6 +36,7 @@ O compilador foi implementado em **C**, com **Flex** (analisador léxico) e
 | `main.c` | Programa principal (chama as etapas em ordem) |
 | `Makefile` | Compilação do projeto |
 | `exemplos de uso do material desenvolvido/` | Programas C- de teste: válidos e com erros léxicos, sintáticos e semânticos |
+| `Relatório Compilador C-` | Relatório do Projeto |
 
 ## Compilação e execução
 
